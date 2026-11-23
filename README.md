@@ -30,32 +30,42 @@ No account, analytics, chat API, model weights, or hosted WebSLM backend is incl
 
 ## Architecture
 
+There are two independent steps: **load a model**, then **ask it a question**. Both paths end in the same browser runtime.
+
+### 1. Load a model
+
 ```mermaid
 flowchart LR
-    HF[Hugging Face<br/>SmolLM2 GGUF] -->|first download| Cache
-    Local[User-selected<br/>GGUF file] -->|file bytes| CheckLocal
-    Doc[User-selected<br/>text file] -->|read in browser| Select
+    HF["Hugging Face<br/>built-in GGUF"] -->|download| Cache
+    File["GGUF file<br/>on your device"] -->|choose file| CheckFile
 
-    subgraph Browser[User's browser]
-        UI[Standalone UI<br/>src/main.js]
-        Cache[Model cache<br/>OPFS]
-        Hash[SHA-256 check<br/>src/sha256.js]
-        CheckLocal[GGUF header and<br/>size check]
-        Select[Passage selection<br/>src/document-sources.js]
-        Engine[BrowserEngine<br/>src/engines.js]
-        Runtime[wllama / llama.cpp<br/>WebAssembly, optional WebGPU]
-        UI -->|question| Select
-        Select -->|selected passages| UI
-        Cache --> Hash --> Engine
-        CheckLocal --> Engine
-        UI -->|messages and passages| Engine --> Runtime
-        Runtime -->|streamed answer| UI
+    subgraph Browser["Inside your browser"]
+        Cache["Model storage<br/>OPFS"] --> Hash["Check pinned<br/>SHA-256"]
+        CheckFile["Check size and<br/>GGUF header"]
+        Hash --> Runner["BrowserEngine + wllama<br/>llama.cpp in WebAssembly / WebGPU"]
+        CheckFile --> Runner
     end
 ```
 
-The built-in model is fetched directly from Hugging Face and stored in browser storage. The pinned digest is checked before those bytes reach the GGUF parser. A local GGUF file is read from the file picker and is not uploaded or added to the catalog cache. Attached text and prompts stay in the browser; the app has no endpoint to receive them. A static host still serves the page and receives ordinary page requests, and Hugging Face receives the model download request.
+The two arrows into the runner are **alternative ways to load a model**. The built-in model is fetched directly from Hugging Face and stored in browser storage. Its pinned digest is checked before parsing; later loads can reuse verification metadata for the same cached file. A user-selected GGUF is read from the file picker and is not uploaded or added to the model cache. Its header and size are checked, but its origin is not verified.
 
-The SHA-256 check establishes that the built-in download matches the file pinned by this project. It does **not** establish that a user-selected GGUF is trustworthy. Read the model card and licence, and obtain local files from a source you trust. Passage selection helps fit a document into the model's context; it does not guarantee that the generated answer is correct or fully supported by those passages.
+### 2. Ask a question
+
+```mermaid
+flowchart LR
+    Question["Question you type"] --> Prompt
+    File["Optional text file<br/>on your device"] --> Select
+
+    subgraph Browser["Inside your browser"]
+        Select["Read text and<br/>select passages"] --> Prompt["Build prompt"]
+        Select --> Passages["Show passages<br/>sent to the model"]
+        Prompt --> Model["Loaded browser model"] --> Answer["Stream answer<br/>to the page"]
+    end
+```
+
+The document path is optional. Passage selection uses overlapping text windows and keyword matching to fit relevant text into the prompt. It can miss a relevant paraphrase, and the model's answer can still be wrong. Compare important answers with the displayed passages.
+
+The static host serves the app files, and Hugging Face receives a request when the built-in model is downloaded. Prompts, attached text, selected passages, and generated answers remain in the browser; this example has no chat server. Obtain local GGUF files from a source you trust and check each model's licence.
 
 ## Run the example
 
