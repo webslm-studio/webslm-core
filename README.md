@@ -1,12 +1,57 @@
 # WebSLM Core
 
-The small, open-source browser core behind [WebSLM](https://www.webslm.org/). This repo contains the browser model runner, incremental SHA-256 verification, local document passage selection, and a standalone chat example. It is licensed under Apache-2.0.
+**A small, open-source reference for running a language model in the browser.** WebSLM Core contains the model runner, model-file integrity check, local text passage selection, and a standalone chat example used to demonstrate the approach behind [WebSLM](https://www.webslm.org/).
 
-The example can download one verified model, **SmolLM2 360M Instruct** (about 390 MB), or open a GGUF file from your computer. It runs inference locally through [wllama](https://github.com/ngxson/wllama). No model weights, account service, analytics, feedback backend, or production website code are included. The full hosted WebSLM app has additional features and is maintained separately.
+## What we are building toward
 
-## Run
+WebSLM aims to make useful small language models (SLMs) easy to run on a person's own computer. A model should be simple to choose, its download and licence should be clear, and everyday prompts and documents should be processed locally. “Small” describes a model that can reasonably run on the user's available hardware; there is no single parameter cutoff that fits every device.
 
-Requires Node.js 20 or newer and a recent desktop browser.
+This repository publishes the **minimum working browser path** so developers can inspect, run, and adapt it. It is a reference implementation, not the complete hosted product or a fine-tuning system. The broader WebSLM work includes model discovery, a fuller application, and other modalities; those are separate from what this repository currently delivers.
+
+## What works today
+
+| Capability | In this repository |
+| --- | --- |
+| Browser inference | [wllama](https://github.com/ngxson/wllama) runs a GGUF model through llama.cpp compiled to WebAssembly, with WebGPU where supported. |
+| Verified model download | The example offers [SmolLM2 360M Instruct Q8_0](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF), approximately 390 MB. Its SHA-256 is pinned in the app and checked before the model is parsed. |
+| Your own model | Open a local, single-file GGUF under 2 GB. The app checks its size and GGUF header; compatibility and provenance depend on the file you choose. |
+| Document questions | Attach a text file under 1 MB. Relevant passages are selected in the browser, included in the prompt, and shown below the answer. |
+| Simple chat | Ask questions and see a streamed answer. Conversation state lasts for the current page session. |
+
+No account, analytics, chat API, model weights, or hosted WebSLM backend is included. The example does not read PDF or Word files, process audio or video, train models, or provide the hosted app's full model catalog and chat history.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    HF[Hugging Face<br/>SmolLM2 GGUF] -->|first download| Cache
+    Local[User-selected<br/>GGUF file] -->|file bytes| CheckLocal
+    Doc[User-selected<br/>text file] -->|read in browser| Select
+
+    subgraph Browser[User's browser]
+        UI[Standalone UI<br/>src/main.js]
+        Cache[Model cache<br/>OPFS]
+        Hash[SHA-256 check<br/>src/sha256.js]
+        CheckLocal[GGUF header and<br/>size check]
+        Select[Passage selection<br/>src/document-sources.js]
+        Engine[BrowserEngine<br/>src/engines.js]
+        Runtime[wllama / llama.cpp<br/>WebAssembly, optional WebGPU]
+        UI -->|question| Select
+        Select -->|selected passages| UI
+        Cache --> Hash --> Engine
+        CheckLocal --> Engine
+        UI -->|messages and passages| Engine --> Runtime
+        Runtime -->|streamed answer| UI
+    end
+```
+
+The built-in model is fetched directly from Hugging Face and stored in browser storage. The pinned digest is checked before those bytes reach the GGUF parser. A local GGUF file is read from the file picker and is not uploaded or added to the catalog cache. Attached text and prompts stay in the browser; the app has no endpoint to receive them. A static host still serves the page and receives ordinary page requests, and Hugging Face receives the model download request.
+
+The SHA-256 check establishes that the built-in download matches the file pinned by this project. It does **not** establish that a user-selected GGUF is trustworthy. Read the model card and licence, and obtain local files from a source you trust. Passage selection helps fit a document into the model's context; it does not guarantee that the generated answer is correct or fully supported by those passages.
+
+## Run the example
+
+You need Node.js 20 or newer, a recent desktop browser, and enough memory and storage for the model you choose. WebGPU can improve performance where available; the browser runner can also use the processor.
 
 ```sh
 npm ci
@@ -14,16 +59,25 @@ npm test
 npm run dev
 ```
 
-Open the local URL printed by Vite. Choose a model and ask a question. To try document grounding, download [sample-note.txt](sample-note.txt), attach it, and ask: **What are the next steps and who owns them?** The selected source passages are displayed below the answer. Small models can make mistakes, so verify important answers against the passage.
+Open the local URL printed by Vite. Download the built-in model, or select a GGUF file on your computer. The first built-in download is about 390 MB. To try document questions, attach [sample-note.txt](sample-note.txt) and ask **“Who will update the website, and by when?”** Open **Passages sent to the model** to compare the answer with the text it received.
 
-`npm run build` creates a static site in `dist/`. You can host it on any static host. The model download comes directly from Hugging Face; local GGUF files stay in the current browser tab. The downloaded catalog model is stored in browser storage. Clear your browser storage to remove it.
+For a production build, run `npm run build`. Vite writes static files to `dist/`; `npm run preview` serves that build locally. Static hosting is possible, but this example does not install an offline service worker. A cached model alone does not guarantee that the page can be reopened without a connection.
 
-## Scope and provenance
+## Repository map
 
-`src/engines.js`, `src/sha256.js`, and `src/document-sources.js` are copied from the WebSLM production code at the public release commit. The wrapper UI in this repo is intentionally smaller. It does not provide WebSLM's sign-in, PDF/Word readers, audio, account features, or full model catalog. Its SmolLM2 URL, size, and SHA-256 are the same verified values used by the hosted app.
+| Path | Purpose |
+| --- | --- |
+| `src/main.js` | Demo UI, model choices, text-file handling, and chat flow. |
+| `src/engines.js` | Browser model loading, cache management, and streamed generation. |
+| `src/sha256.js` | Incremental model-file hashing. |
+| `src/document-sources.js` | Local passage selection and source labels. |
+| `test/` | Tests for passage selection. |
+| `sample-note.txt` | Fictional document for trying the demo. |
 
-When the browser runner changes upstream, compare these three files with the production versions and copy reviewed changes. Do not copy credentials, account code, deployment configuration, user data, or unpublished research into this public repo.
+The three core modules were copied from the WebSLM application for this public release. They are maintained here as a small, reviewable subset; changes are not automatically synchronized with the hosted app. Please keep account code, credentials, deployment configuration, user data, and model weights out of contributions to this repository.
 
-## Security
+## Contributing and security
 
-The built-in model's bytes are checked against the pinned SHA-256 before parsing. A user-selected GGUF is checked for its header and size, but is not authenticated by this project; use files from a trusted source. Do not put private information in a GitHub issue. Report a vulnerability privately through the repository's security advisory flow.
+Issues and pull requests are welcome for the browser runner, integrity check, document selection, demo, tests, and documentation. For a bug report, include your browser, device, model file or model card, and steps to reproduce. Use fictional or redacted prompts and documents. For a security concern, contact the maintainers through the [WebSLM feedback form](https://www.webslm.org/feedback/) rather than posting exploit details in a public issue.
+
+WebSLM Core is licensed under [Apache-2.0](LICENSE). Its dependency and model have their own licences; see [NOTICE](NOTICE) and the [SmolLM2 model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF) before redistribution or use.
