@@ -2,21 +2,19 @@
 
 **A small, open-source reference for running a language model in the browser.** WebSLM Core contains the model runner, model-file integrity check, local text passage selection, and a standalone chat example used to demonstrate the approach behind [WebSLM](https://www.webslm.org/).
 
-## What we are building toward
+## Our goal
 
-WebSLM aims to make useful small language models (SLMs) easy to run on a person's own computer. A model should be simple to choose, its download and licence should be clear, and everyday prompts and documents should be processed locally. “Small” describes a model that can reasonably run on the user's available hardware; there is no single parameter cutoff that fits every device.
+We want people to be able to **find an AI model that fits their device and task, run it locally, and understand what it is using to answer**. A small language model (SLM) is useful here when it can run well on the hardware a person already owns; there is no single parameter cutoff that fits every device.
 
-This repository publishes the **minimum working browser path** so developers can inspect, run, and adapt it. It is a reference implementation, not the complete hosted product or a fine-tuning system. The broader WebSLM work includes model discovery, a fuller application, and other modalities; those are separate from what this repository currently delivers.
+The broader WebSLM direction is to make local AI practical for everyday work:
 
-## What this core contributes
+1. **Make model choice understandable.** Show a model's source, licence, download size, and expected device requirements before someone commits time or storage to it.
+2. **Keep personal work under the user's control.** Run inference and process prompts and documents on the device wherever the model and task allow it.
+3. **Make answers easier to check.** Show the document passages supplied to a model, and be clear about the limits of small models and retrieved context.
+4. **Meet users on their hardware.** Start with an accessible browser experience and develop other local options where the browser is too constrained. Device-aware model selection and better context budgeting are directions we want to explore and measure.
+5. **Grow carefully across modalities.** Extend the platform to audio, video, and other model types when each path can be made reliable and clear to users.
 
-WebSLM Core does not introduce a new language-model architecture or claim faster inference than other local runtimes. Its contribution is a small, inspectable workflow that joins three pieces:
-
-1. **Check the model before loading it.** On first successful load, the built-in GGUF is downloaded into browser storage, hashed incrementally, and passed to wllama only when its SHA-256 matches the value pinned in this project. A mismatched blob is removed; later loads can reuse verification metadata for the same cached file.
-2. **Choose document context locally.** The text selector divides a document into overlapping passages, scores them against terms in the question, and fits selected passages within a character budget. The user can see the exact passages supplied to the model. This is a simple lexical method, not semantic search; it can miss relevant paraphrases.
-3. **Keep inference in the browser.** wllama and llama.cpp do the model work on the user's device. The example does not send prompts to a chat server or require an installed local API service.
-
-[Ollama](https://docs.ollama.com/api) is a separate project that installs a local model service and exposes an API. This repository does not wrap, fork, or optimize Ollama. It makes a different deployment choice: a static web app with direct browser inference. We have not benchmarked the two, so there is no performance comparison here.
+This repository is the small, open foundation for that work. It demonstrates browser inference, model integrity checks, and local text passage selection. The table below describes what is implemented today; the goals above describe where we want WebSLM to go.
 
 ## What works today
 
