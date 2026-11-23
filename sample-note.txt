@@ -1,0 +1,5 @@
+Project planning note — fictional example
+
+The team agreed to move the launch to March 3. Priya will update the website by February 24. Sam will brief support by February 26. We will review progress on Friday and decide whether the new date is still realistic.
+
+The main risk is that the model download help page is unfinished. The owner is Priya. No customer data is included in this sample.

@@ -1,0 +1,26 @@
+:root { color-scheme: light dark; font: 16px/1.55 system-ui, sans-serif; background: #0c141a; color: #eef5f5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { max-width: 780px; margin: 0 auto; padding: 36px 20px 64px; }
+.brand { color: #80ddd0; font-weight: 800; letter-spacing: .02em; }
+.brand span { color: #a9b8bd; font-weight: 500; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; margin: 10px 0; }
+h2 { font-size: 1.15rem; margin: 0 0 12px; }
+header > p:last-child { color: #b5c7cc; max-width: 60ch; }
+section { background: #14232a; border: 1px solid #31464c; border-radius: 16px; padding: 24px; margin: 22px 0; }
+button, .file-button { display: inline-block; border: 0; border-radius: 9px; background: #71d8c5; color: #08211e; padding: 10px 15px; font: inherit; font-weight: 700; cursor: pointer; }
+button:hover, .file-button:hover { background: #a0efdf; }
+button:disabled { opacity: .55; cursor: wait; }
+.file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+a { color: #83e8d8; }
+.fine, footer { color: #b5c7cc; font-size: .9rem; }
+#status { min-height: 1.5em; color: #9bf0da; }
+.chat > label, form > label { display: block; margin: 14px 0 6px; font-weight: 600; }
+input[type=file] { max-width: 100%; }
+textarea { width: 100%; border: 1px solid #52646b; border-radius: 10px; padding: 12px; background: #0c171d; color: inherit; font: inherit; resize: vertical; }
+#ask { margin-top: 12px; }
+.answer { margin-top: 24px; border-top: 1px solid #31464c; padding-top: 16px; }
+#answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+details { margin-top: 16px; }
+summary { cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .84rem/1.5 ui-monospace, monospace; }

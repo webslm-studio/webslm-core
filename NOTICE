@@ -1,0 +1,10 @@
+WebSLM Core Demo
+Copyright 2026 The WebSLM Authors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This example depends on wllama (MIT), which includes llama.cpp (MIT).
+No model weights are bundled. The optional SmolLM2 model is downloaded from
+Hugging Face under its own Apache-2.0 licence. Check the model card before use.
+
+WebSLM is independent of Hugging Face, ggml.ai, and the model makers.
