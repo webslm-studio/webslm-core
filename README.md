@@ -8,6 +8,16 @@ WebSLM aims to make useful small language models (SLMs) easy to run on a person'
 
 This repository publishes the **minimum working browser path** so developers can inspect, run, and adapt it. It is a reference implementation, not the complete hosted product or a fine-tuning system. The broader WebSLM work includes model discovery, a fuller application, and other modalities; those are separate from what this repository currently delivers.
 
+## What this core contributes
+
+WebSLM Core does not introduce a new language-model architecture or claim faster inference than other local runtimes. Its contribution is a small, inspectable workflow that joins three pieces:
+
+1. **Check the model before loading it.** On first successful load, the built-in GGUF is downloaded into browser storage, hashed incrementally, and passed to wllama only when its SHA-256 matches the value pinned in this project. A mismatched blob is removed; later loads can reuse verification metadata for the same cached file.
+2. **Choose document context locally.** The text selector divides a document into overlapping passages, scores them against terms in the question, and fits selected passages within a character budget. The user can see the exact passages supplied to the model. This is a simple lexical method, not semantic search; it can miss relevant paraphrases.
+3. **Keep inference in the browser.** wllama and llama.cpp do the model work on the user's device. The example does not send prompts to a chat server or require an installed local API service.
+
+[Ollama](https://docs.ollama.com/api) is a separate project that installs a local model service and exposes an API. This repository does not wrap, fork, or optimize Ollama. It makes a different deployment choice: a static web app with direct browser inference. We have not benchmarked the two, so there is no performance comparison here.
+
 ## What works today
 
 | Capability | In this repository |
