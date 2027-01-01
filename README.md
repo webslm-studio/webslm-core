@@ -126,14 +126,15 @@ A local Chromium 148 run of SmolLM2 360M Q8_0 with wllama 4.1.0 passed 1 of 4 ch
 
 | Path | Purpose |
 | --- | --- |
-| `src/api.js` | Session API, verified download, controls and local benchmark. |\n| `src/main.js` | Demo UI, model choices, text-file handling, and chat flow. |
+| `src/api.js` | Session API, verified download, controls and local benchmark. |
+| `src/main.js` | Demo UI, model choices, text-file handling, and chat flow. |
 | `src/engines.js` | Browser model loading, cache management, and streamed generation. |
 | `src/sha256.js` | Incremental model-file hashing. |
 | `src/document-sources.js` | Local passage selection and source labels. |
 | `test/` | Tests for passage selection, runtime packaging and software notices. |
 | `sample-note.txt` | Fictional document for trying the demo. |
 
-The three original core modules were copied from the WebSLM application for this public release. They are maintained here as a small, reviewable subset; changes are not automatically synchronized with the hosted app. Please keep account code, credentials, deployment configuration, user data, and model weights out of contributions to this repository.
+WebSLM Core is maintained independently of the hosted app. Please keep account code, credentials, deployment configuration, user data, and model weights out of contributions to this repository.
 
 ## Contributing and security
 

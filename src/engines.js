@@ -1,8 +1,7 @@
 // Copyright 2026 The WebSLM Authors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Two engines with one interface:
-//   BrowserEngine - llama.cpp compiled to WebAssembly/WebGPU via wllama (MIT)
+// BrowserEngine runs llama.cpp in the browser via wllama (MIT).
 //
 // engine.chat({ messages, temperature, max_tokens, think, sampling, signal, onDelta, onReading, tools, onToolCall })
 //   -> { text, reasoning, chunks, ms, firstMs, finish, usage, timings, toolCalls }
@@ -36,17 +35,9 @@ const forgetVerified = (url) => {
   } catch { /* nothing to forget */ }
 };
 
-// Fetches the model if it isn't already here, checks the bytes against the SHA-256 published for
-// the file, and returns them only if it matches.
-//
-// This is the step between the network and a GGUF parser. wllama does read Hugging Face's own
-// hash, but only as a storage key, and it reads it from the same place as the file, so it can't
-// say anything about a file that arrived wrong. The hash checked here was recorded at build time
-// (src/models.js, src/catalog.js) and ships with the app, so a file that isn't the one the
-// catalog describes is deleted instead of parsed.
-//
-// One file per model: scripts/build-catalog.mjs skips split GGUFs (`-00001-of-00003`), so there
-// is a single blob to hash. A split model would need each part hashed and passed together.
+// The demo pins the expected SHA-256 and size of its single GGUF in demoModel
+// (src/api.js). Verify the downloaded bytes before passing them to the parser.
+// A cache key alone does not establish that the contents match the expected file.
 export async function verifiedModelBlob(cache, model, { onProgress, onVerify, signal } = {}) {
   const expected = model.sha256 || model.catalog?.sha256;
   const name = model.name || model.url;
@@ -60,8 +51,7 @@ export async function verifiedModelBlob(cache, model, { onProgress, onVerify, si
   const blob = await cache.open(model.url);
   if (!blob) throw new Error(`${name} is not in browser storage after downloading it.`);
 
-  // A file that isn't what the catalog describes is not parsed, and doesn't stay on disk to be
-  // picked up as "already downloaded" next time.
+  // Discard failed downloads so the next load starts with a fresh file.
   const reject = async (message) => {
     forgetVerified(model.url);
     await cache.delete(model.url).catch(() => {});
