@@ -15,8 +15,8 @@
     </header>
     <section class="setup" aria-labelledby="model-heading">
       <h2 id="model-heading">1. Choose a model</h2>
+      <p class="fine">Hugging Face publishes <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF" target="_blank" rel="noopener noreferrer">SmolLM2</a> under <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>. The demo checks the download against its expected SHA-256. For your own GGUF, check the source and licence before opening it.</p>
       <p><button id="downloadModel" type="button">Download SmolLM2 360M (390 MB)</button> <span>or</span> <label class="file-button">Open your GGUF<input id="localModel" type="file" accept=".gguf" /></label></p>
-      <p class="fine">SmolLM2 is made by Hugging Face and licensed under Apache-2.0. The app verifies its SHA-256 before loading. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF" target="_blank" rel="noopener noreferrer">Model source ↗</a></p>
       <p id="status" role="status" aria-live="polite">No model loaded.</p>
     </section>
     <section class="chat" aria-labelledby="chat-heading">
@@ -32,7 +32,10 @@
       <div class="answer" aria-live="polite"><strong>Answer</strong><p id="answer">Load a model to begin.</p></div>
       <details id="passagePanel" hidden><summary>Passages sent to the model</summary><pre id="passages"></pre></details>
     </section>
-    <footer><p>This is the <a href="https://github.com/webslm-studio/webslm-core">open-source core demo</a>. The full hosted <a href="https://www.webslm.org/app/">WebSLM app</a> adds accounts, a larger model catalog, history, and other features.</p></footer>
+    <footer>
+      <p><a href="https://github.com/webslm-studio/webslm-core">WebSLM Core</a> uses <a href="./LICENSE" download="WebSLM-Core-LICENSE.txt">Apache 2.0</a>. It runs models with <a href="https://github.com/ngxson/wllama/releases/tag/4.1.0">wllama 4.1.0</a> and llama.cpp, both under MIT. <a href="./NOTICE" download="WebSLM-Core-NOTICE.txt">Download software notices</a>.</p>
+      <p>The hosted <a href="https://www.webslm.org/app/">WebSLM app</a> adds accounts, history and a larger model catalog. See its <a href="https://www.webslm.org/terms/">terms of use</a> and <a href="https://www.webslm.org/privacy/">privacy policy</a>.</p>
+    </footer>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>

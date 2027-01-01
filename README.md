@@ -20,7 +20,7 @@ This repository is the small, open foundation for that work. It demonstrates bro
 
 | Capability | In this repository |
 | --- | --- |
-| Browser inference | [wllama](https://github.com/ngxson/wllama) runs a GGUF model through llama.cpp compiled to WebAssembly, with WebGPU where supported. |
+| Browser inference | [wllama 4.1.0](https://github.com/ngxson/wllama/releases/tag/4.1.0) runs a GGUF model through llama.cpp compiled to WebAssembly, with WebGPU where supported. |
 | Verified model download | The example offers [SmolLM2 360M Instruct Q8_0](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF), approximately 390 MB. Its SHA-256 is pinned in the app and checked before the model is parsed. |
 | Your own model | Open a local, single-file GGUF under 2 GB. The app checks its size and GGUF header; compatibility and provenance depend on the file you choose. |
 | Document questions | Attach a text file under 1 MB. Relevant passages are selected in the browser, included in the prompt, and shown below the answer. |
@@ -65,7 +65,7 @@ flowchart LR
 
 The document path is optional. Passage selection uses overlapping text windows and keyword matching to fit relevant text into the prompt. It can miss a relevant paraphrase, and the model's answer can still be wrong. Compare important answers with the displayed passages.
 
-The static host serves the app files, and Hugging Face receives a request when the built-in model is downloaded. Prompts, attached text, selected passages, and generated answers remain in the browser; this example has no chat server. Obtain local GGUF files from a source you trust and check each model's licence.
+The static host serves the app files. Selecting the built-in model can contact Hugging Face for file metadata even when the weights are cached. Opening your own GGUF skips that request. Prompts, documents and answers stay in the browser. Obtain local files from a source you trust and check the model’s licence.
 
 ## Run the example
 
@@ -89,7 +89,7 @@ For a production build, run `npm run build`. Vite writes static files to `dist/`
 | `src/engines.js` | Browser model loading, cache management, and streamed generation. |
 | `src/sha256.js` | Incremental model-file hashing. |
 | `src/document-sources.js` | Local passage selection and source labels. |
-| `test/` | Tests for passage selection. |
+| `test/` | Tests for passage selection, runtime packaging and software notices. |
 | `sample-note.txt` | Fictional document for trying the demo. |
 
 The three core modules were copied from the WebSLM application for this public release. They are maintained here as a small, reviewable subset; changes are not automatically synchronized with the hosted app. Please keep account code, credentials, deployment configuration, user data, and model weights out of contributions to this repository.
@@ -98,4 +98,12 @@ The three core modules were copied from the WebSLM application for this public r
 
 Issues and pull requests are welcome for the browser runner, integrity check, document selection, demo, tests, and documentation. For a bug report, include your browser, device, model file or model card, and steps to reproduce. Use fictional or redacted prompts and documents. For a security concern, contact the maintainers through the [WebSLM feedback form](https://www.webslm.org/feedback/) rather than posting exploit details in a public issue.
 
-WebSLM Core is licensed under [Apache-2.0](LICENSE). Its dependency and model have their own licences; see [NOTICE](NOTICE) and the [SmolLM2 model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF) before redistribution or use.
+## Licences and hosted service
+
+| Component | Licence and scope |
+| --- | --- |
+| WebSLM Core | [Apache 2.0](LICENSE) covers the demo and its source code. |
+| Browser runtime | [wllama](https://github.com/ngxson/wllama) and [llama.cpp](https://github.com/ggml-org/llama.cpp) use the MIT licence. The build includes their copyright and permission notices in [NOTICE](NOTICE). |
+| Model files | The optional [SmolLM2 download](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF) uses Apache 2.0. Check the publisher’s terms for any other GGUF you choose. |
+
+Keep the licence and notice files with copies of the demo. The hosted [WebSLM app](https://www.webslm.org/app/) has separate [terms of use](https://www.webslm.org/terms/) and a [privacy policy](https://www.webslm.org/privacy/).
