@@ -81,18 +81,59 @@ Open the local URL printed by Vite. Download the built-in model, or select a GGU
 
 For a production build, run `npm run build`. Vite writes static files to `dist/`; `npm run preview` serves that build locally. Static hosting is possible, but this example does not install an offline service worker. A cached model alone does not guarantee that the page can be reopened without a connection.
 
+## Embed the browser API
+
+Use a Vite project with the `src/` modules and the dependency versions pinned here. Import the module from a browser entry point. Connect loading to a user action so visitors can see the model size and licence before a download.
+
+```js
+import { createWebSLM } from './src/api.js';
+
+const session = createWebSLM();
+loadButton.onclick = async () => {
+  await session.load({ onProgress: fraction => progress.value = fraction });
+};
+stopButton.onclick = () => session.stop();
+askButton.onclick = async () => {
+  if (!session.ready) return;
+  try {
+    const result = await session.ask(question.value, {
+      document: attachment.files[0],
+      onDelta: ({ text }) => { output.textContent = text; },
+    });
+    output.textContent = result.text;
+  } catch (error) {
+    output.textContent = error.name === 'AbortError' ? 'Stopped' : error.message;
+  }
+};
+```
+
+Use `open(file)` for a local GGUF. `clear()` resets the conversation. `unload()` releases the model. `cachedBytes()` reports saved built-in weights and `removeDownload()` deletes them. A session accepts one task at a time. Stop cancels generation or an active transfer. Engine initialization may need to finish first.
+
+## Browser compatibility and local checks
+
+| Environment | Evidence |
+| --- | --- |
+| Chromium 148 headless, Windows | Tested the production build with the official SmolLM2 file served locally. Download verification, cache reuse, a document question, cancellation, reset, local opening and removal worked. |
+| Chrome and Edge desktop | Test on the target device. Hardware acceleration and available storage vary. |
+| Firefox and Safari | Unverified for this build. Check browser storage, model loading and generation before relying on it. |
+| Mobile browsers | Unverified. Memory limits may interrupt a load. |
+
+Select **Run four checks** with a loaded model or call `session.benchmark()`. Each check uses a fresh prompt, temperature zero and a 20-token output limit. The score requires an exact short answer. Compare the individual responses alongside elapsed time and generation speed. Model quality, device conditions and browser support all affect results.
+
+A local Chromium 148 run of SmolLM2 360M Q8_0 with wllama 4.1.0 passed 1 of 4 checks. It returned the correct name in the reading check. Arithmetic produced the right calculation with extra text, which failed the single-digit requirement. Instruction and reasoning checks also missed their targets. The per-check generation rates were 14.1, 12.8, 12.8 and 13.8 tokens per second in test order. This is a single CPU run on a Windows host. Other devices may differ.
+
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
-| `src/main.js` | Demo UI, model choices, text-file handling, and chat flow. |
+| `src/api.js` | Session API, verified download, controls and local benchmark. |\n| `src/main.js` | Demo UI, model choices, text-file handling, and chat flow. |
 | `src/engines.js` | Browser model loading, cache management, and streamed generation. |
 | `src/sha256.js` | Incremental model-file hashing. |
 | `src/document-sources.js` | Local passage selection and source labels. |
 | `test/` | Tests for passage selection, runtime packaging and software notices. |
 | `sample-note.txt` | Fictional document for trying the demo. |
 
-The three core modules were copied from the WebSLM application for this public release. They are maintained here as a small, reviewable subset; changes are not automatically synchronized with the hosted app. Please keep account code, credentials, deployment configuration, user data, and model weights out of contributions to this repository.
+The three original core modules were copied from the WebSLM application for this public release. They are maintained here as a small, reviewable subset; changes are not automatically synchronized with the hosted app. Please keep account code, credentials, deployment configuration, user data, and model weights out of contributions to this repository.
 
 ## Contributing and security
 

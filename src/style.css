@@ -18,7 +18,12 @@ a { color: #83e8d8; }
 .chat > label, form > label { display: block; margin: 14px 0 6px; font-weight: 600; }
 input[type=file] { max-width: 100%; }
 textarea { width: 100%; border: 1px solid #52646b; border-radius: 10px; padding: 12px; background: #0c171d; color: inherit; font: inherit; resize: vertical; }
-#ask { margin-top: 12px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.quiet { color: #83e8d8; background: transparent; box-shadow: inset 0 0 0 1px #52646b; }
+.quiet:hover { background: #20383c; }
+#stop { position: fixed; bottom: 22px; right: 22px; box-shadow: 0 4px 14px #0006; }
+[hidden], #scores:empty { display: none; }
+.file-button:focus-within { outline: 2px solid #eef5f5; outline-offset: 3px; }
 .answer { margin-top: 24px; border-top: 1px solid #31464c; padding-top: 16px; }
 #answer { white-space: pre-wrap; overflow-wrap: anywhere; }
 details { margin-top: 16px; }
